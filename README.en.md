@@ -1,7 +1,7 @@
 # WeChat Multi Launch
 
 ![Platform: macOS](https://img.shields.io/badge/platform-macOS-black?logo=apple)
-![Verified WeChat: 4.2.0](https://img.shields.io/badge/WeChat-4.2.0_verified-07C160?logo=wechat&logoColor=white)
+![Verified WeChat: 4.2.1](https://img.shields.io/badge/WeChat-4.2.1_verified-07C160?logo=wechat&logoColor=white)
 [![Latest release](https://img.shields.io/github/v/release/yueshaosheng/wechat-multi-launch)](https://github.com/yueshaosheng/wechat-multi-launch/releases/latest)
 
 [简体中文](README.md) | **English**
@@ -12,7 +12,7 @@ A macOS tool to create or rebuild multiple copies from `WeChat2.app` through `We
 
 - **macOS only.** Not for Windows, Linux, iOS or Android.
 - Install the original app at `/Applications/WeChat.app`. Your account needs write access to Applications.
-- **Verified version: WeChat for Mac 4.2.0 with v1.3.0**. Tested on macOS 26.7.3 / Apple Silicon.
+- **Verified version: WeChat for Mac 4.2.1 (build 270690) with v1.3.1**. Tested on macOS 26.7.3 / Apple Silicon.
 
 ## Usage
 

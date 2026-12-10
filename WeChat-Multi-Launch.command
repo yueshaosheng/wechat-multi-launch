@@ -299,21 +299,28 @@ else
 fi
 
 blue "$(localize "[5/7] Re-signing the copy and its nested components..." "[5/7] 重新签署副本及其内部组件…")"
-# Newer builds put real libraries in Resources and forwarding stubs in
-# Frameworks. Re-signing the stubs alone leaves unresolved runtime targets.
-# Copy only matching payloads supplied by this same app version.
-RESOURCE_CODE=("$BUILD_APP"/Contents/Resources/*.framework(N) "$BUILD_APP"/Contents/Resources/*.dylib(N))
-for RESOURCE_ITEM in "${RESOURCE_CODE[@]}"; do
-  FRAMEWORK_TARGET="$BUILD_APP/Contents/Frameworks/${RESOURCE_ITEM:t}"
-  if [[ -e "$FRAMEWORK_TARGET" ]]; then
-    ditto "$RESOURCE_ITEM" "$FRAMEWORK_TARGET" || fail "$(localize "Could not install the bundled runtime library." "无法复制应用自带的运行库。")"
-  fi
-  # Resources is not a standard nested-code location for codesign --deep.
-  if ! codesign --force --deep --sign - "$RESOURCE_ITEM" >"$BUILD_DIR/resource-sign.log" 2>&1; then
-    cat "$BUILD_DIR/resource-sign.log" >&2
-    fail "$(localize "Could not sign a resource library." "资源目录中的运行库签名失败。")"
-  fi
-done
+# WeChat 4.1.x shipped real libraries under Contents/Resources while
+# Contents/Frameworks held forwarding stubs, so copies needed the payloads
+# moved into Frameworks before signing. WeChat 4.2.1's loader (libwxld.dylib)
+# authenticates every image it loads against signed metadata (stmeta.data) and
+# treats Frameworks/* as the authoritative stubs: replacing them makes the
+# loader bail out and the copy quits silently right after launch. Apply the
+# workaround only to the versions that actually need it.
+RESOURCE_CODE=()
+if [[ "$SOURCE_VERSION" == 4.1.* ]]; then
+  RESOURCE_CODE=("$BUILD_APP"/Contents/Resources/*.framework(N) "$BUILD_APP"/Contents/Resources/*.dylib(N))
+  for RESOURCE_ITEM in "${RESOURCE_CODE[@]}"; do
+    FRAMEWORK_TARGET="$BUILD_APP/Contents/Frameworks/${RESOURCE_ITEM:t}"
+    if [[ -e "$FRAMEWORK_TARGET" ]]; then
+      ditto "$RESOURCE_ITEM" "$FRAMEWORK_TARGET" || fail "$(localize "Could not install the bundled runtime library." "无法复制应用自带的运行库。")"
+    fi
+    # Resources is not a standard nested-code location for codesign --deep.
+    if ! codesign --force --deep --sign - "$RESOURCE_ITEM" >"$BUILD_DIR/resource-sign.log" 2>&1; then
+      cat "$BUILD_DIR/resource-sign.log" >&2
+      fail "$(localize "Could not sign a resource library." "资源目录中的运行库签名失败。")"
+    fi
+  done
+fi
 if ! codesign --force --deep --sign - "$BUILD_APP" >"$BUILD_DIR/codesign.log" 2>&1; then
   tail -40 "$BUILD_DIR/codesign.log" >&2
   fail "$(localize "Re-signing failed." "重新签名失败。")"
@@ -324,11 +331,13 @@ if ! codesign --verify --deep --strict --verbose=2 "$BUILD_APP" >"$BUILD_DIR/ver
   cat "$BUILD_DIR/verify.log" >&2
   fail "$(localize "Signature verification failed. The previous copy has not been replaced." "新副本签名验证失败。旧副本尚未被替换。")"
 fi
-for RESOURCE_ITEM in "${RESOURCE_CODE[@]}"; do
-  if ! codesign --verify --deep --strict "$RESOURCE_ITEM"; then
-    fail "$(localize "Resource library verification failed." "资源目录中的运行库校验失败。")"
-  fi
-done
+if (( ${#RESOURCE_CODE[@]} > 0 )); then
+  for RESOURCE_ITEM in "${RESOURCE_CODE[@]}"; do
+    if ! codesign --verify --deep --strict "$RESOURCE_ITEM"; then
+      fail "$(localize "Resource library verification failed." "资源目录中的运行库校验失败。")"
+    fi
+  done
+fi
 
 if pgrep -f "$CLONE_PROCESS_PATTERN" >/dev/null 2>&1; then
   yellow "$(localize "Asking WeChat ${CLONE_INDEX} to quit..." "正在退出微信 ${CLONE_INDEX}…")"

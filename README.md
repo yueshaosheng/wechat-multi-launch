@@ -1,7 +1,7 @@
 # 微信多开
 
 ![Platform: macOS](https://img.shields.io/badge/platform-macOS-black?logo=apple)
-![Verified WeChat: 4.2.0](https://img.shields.io/badge/WeChat-4.2.0_verified-07C160?logo=wechat&logoColor=white)
+![Verified WeChat: 4.2.1](https://img.shields.io/badge/WeChat-4.2.1_verified-07C160?logo=wechat&logoColor=white)
 [![Latest release](https://img.shields.io/github/v/release/yueshaosheng/wechat-multi-launch)](https://github.com/yueshaosheng/wechat-multi-launch/releases/latest)
 
 **简体中文** | [English](README.en.md)
@@ -12,7 +12,7 @@ macOS 微信多开工具，支持中文 / English，可按总开数创建或重�
 
 - **仅适用于 macOS**，不适用于 Windows、Linux、iOS 或 Android。
 - 原版微信需安装在 `/Applications/WeChat.app`，当前账户需有“应用程序”目录的写入权限。
-- **已验证微信版本：Mac 微信 4.2.0（v1.3.0）**。测试环境为 macOS 26.7.3 / Apple Silicon。
+- **已验证微信版本：Mac 微信 4.2.1（build 270690，v1.3.1）**。测试环境为 macOS 26.7.3 / Apple Silicon。
 
 ## 使用方法
 
