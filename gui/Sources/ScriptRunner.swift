@@ -23,6 +23,17 @@ final class ScriptRunner: ObservableObject {
     }
 
     func run(language: Int, total: Int, iconChoice: String) {
+        // --lang skips the script's language prompt, so stdin starts at "total".
+        start(arguments: ["--lang", "\(language)"], input: "\(total)\n\(iconChoice)\ny\n\n", total: total)
+    }
+
+    // Restores /Applications/WeChatN.app from the newest backup in the Trash.
+    // Used when a WeChat update makes the rebuilt copies refuse to launch.
+    func rollback(language: Int) {
+        start(arguments: ["--lang", "\(language)", "--rollback", "--yes"], input: "", total: 2)
+    }
+
+    private func start(arguments: [String], input answers: String, total: Int) {
         guard let scriptURL else {
             state = .failed
             log = "Missing bundled script."
@@ -36,7 +47,7 @@ final class ScriptRunner: ObservableObject {
 
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: "/bin/zsh")
-        proc.arguments = [scriptURL.path]
+        proc.arguments = [scriptURL.path] + arguments
         proc.currentDirectoryURL = scriptURL.deletingLastPathComponent()
 
         let input = Pipe()
@@ -84,8 +95,6 @@ final class ScriptRunner: ObservableObject {
         }
         process = proc
 
-        // Language, total, icon choice, confirm, then the closing Return prompt.
-        let answers = "\(language)\n\(total)\n\(iconChoice)\ny\n\n"
         input.fileHandleForWriting.write(Data(answers.utf8))
         input.fileHandleForWriting.closeFile()
     }

@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var order: [Int] = [1, 2, 3]
     @State private var sourceVersion: String?
     @State private var sourceExists = false
+    @State private var showRollbackConfirm = false
 
     private let styles = ["flat", "classic", "minimal", "blue", "purple", "dark", "gradient"]
 
@@ -56,6 +57,13 @@ struct ContentView: View {
         .onAppear { detectSource(); order = defaultOrder() }
         .onChange(of: total) { _ in syncOrder() }
         .onChange(of: iconMode) { mode in if mode == .rotate { order = defaultOrder() } }
+        .alert(t("回退到备份的副本？", "Roll back to the backed-up copies?"), isPresented: $showRollbackConfirm) {
+            Button(t("取消", "Cancel"), role: .cancel) {}
+            Button(t("回退", "Roll Back"), role: .destructive) { runner.rollback(language: language) }
+        } message: {
+            Text(t("会把 /Applications/WeChatN.app 换回废纸篓中最近一次的备份，被替换的副本仍会留在废纸篓里。聊天记录不受影响。",
+                   "This restores /Applications/WeChatN.app from the newest backup in the Trash and keeps the replaced copy there. Chat history is untouched."))
+        }
     }
 
     private var header: some View {
@@ -211,15 +219,26 @@ struct ContentView: View {
                 }
             }
         } else {
-            Button {
-                runner.run(language: language, total: total, iconChoice: iconChoice)
-            } label: {
-                Text(t("创建 / 重建副本", "Create / Rebuild Copies"))
-                    .frame(maxWidth: .infinity)
+            HStack(spacing: 10) {
+                Button {
+                    runner.run(language: language, total: total, iconChoice: iconChoice)
+                } label: {
+                    Text(t("创建副本", "Create Copies"))
+                        .frame(maxWidth: .infinity)
+                }
+                .controlSize(.large)
+                .buttonStyle(.borderedProminent)
+                .disabled(!sourceExists)
+
+                Button {
+                    showRollbackConfirm = true
+                } label: {
+                    Text(t("多开失败时回退副本", "Roll Back If Copies Fail"))
+                }
+                .controlSize(.large)
+                .help(t("把副本换回废纸篓中最近一次的备份",
+                        "Restore the copies from the newest backup in the Trash"))
             }
-            .controlSize(.large)
-            .buttonStyle(.borderedProminent)
-            .disabled(!sourceExists)
         }
     }
 

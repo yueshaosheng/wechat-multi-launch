@@ -28,6 +28,8 @@ Paste it into Terminal and follow the on-screen prompts.
 
 Download the DMG from [Releases](https://github.com/yueshaosheng/wechat-multi-launch/releases/latest) and install the GUI.
 
+![WeChat Multi Launch GUI](docs/gui.png)
+
 ## Updates and data safety
 
 - Run the script again after updating the original app to rebuild the copy.

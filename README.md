@@ -6,7 +6,7 @@
 
 **简体中文** | [English](README.en.md)
 
-macOS 微信多开工具，支持中文 / English，可按总开数创建或重建 `WeChat2.app` 至 `WeChat9.app`，并自动为每个副本换上不同颜色的图标。提供命令行与原生图形界面（GUI）两种用法。
+macOS 微信多开工具，支持中文 / English，可按总开数创建 `WeChat2.app` 至 `WeChat9.app`，并自动为每个副本换上不同颜色的图标。提供命令行与原生图形界面（GUI）两种用法。
 
 ## 适用平台
 
@@ -27,6 +27,8 @@ zsh -c "$(curl -fsSL https://raw.githubusercontent.com/yueshaosheng/wechat-multi
 ### 方法二：下载图形界面（GUI）
 
 从 [Releases](https://github.com/yueshaosheng/wechat-multi-launch/releases/latest) 下载 DMG 并安装 GUI 即可。
+
+![微信多开 GUI](docs/gui.png)
 
 ## 更新与数据安全说明
 
